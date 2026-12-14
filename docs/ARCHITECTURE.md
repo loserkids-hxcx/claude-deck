@@ -22,7 +22,7 @@ the Node that ships inside Ulanzi Studio.
 | `plugin/launcher.js` | Opens `claude` in Windows Terminal or CMD (`plugin/bin/claude-deck.cmd`), folder picker |
 | `plugin/focus.js` | Finds the session's console window from its pid, brings it to the front, sends keys |
 | `plugin/art.js` | Key art and the dark/light themes: Claude symbol (`plugin/claude-logo.js`), mascot or the built-in terminal art, state bar, border. GIFs keep the theme colors exact (`render-worker.js` reserves palette slots for them). |
-| `plugin/mascot.js`, `plugin/mascot-import.js` | Optional mascot: import, crop, frames |
+| `plugin/mascot.js`, `plugin/mascot-import.js` | Optional mascot: downloaded from Mascot Studio's repository the first time *With mascot* is picked (never shipped), clips per theme, crop, frames |
 | `libs/core/` | Studio WebSocket client, base action, SVG/GIF renderer (resvg wasm + omggif) — from Orca Deck |
 
 ## Hooks

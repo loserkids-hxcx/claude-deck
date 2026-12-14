@@ -3,12 +3,14 @@ AGENTS.local.md
 CLAUDE.local.md
 notes/
 
-# --- Third-party artwork: personal use only, never committed ---
-# The mascot (Mascot Studio; the Claude character belongs to Anthropic) is imported to
+# --- Third-party artwork: personal use only, never committed (except the README previews) ---
+# The mascot (Mascot Studio; the Claude character belongs to Anthropic) is downloaded by each user to
 # %APPDATA%\ClaudeDeck\mascot. These are older local copies.
 /assets/mascot/
 /media/
 *.gif
+# README previews only (see docs/CREDITS.md); never inside the plugin or the release
+!docs/media/*.gif
 plugin/*/assets/mascot/
 plugin/*/assets/key/
 

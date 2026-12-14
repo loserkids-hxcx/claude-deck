@@ -31,7 +31,19 @@
           <option value="light" data-en="Light">Claro</option>
         </select>
       </div>
-      <div class="hint" data-en="Language and theme apply to every key (Claude colors).">Idioma e tema valem para todas as teclas (cores do Claude).</div>
+      <div class="row">
+        <label for="mascotOn" data-en="Mascot">Mascote</label>
+        <select id="mascotOn">
+          <option value="on" data-en="With mascot">Com mascote</option>
+          <option value="off" data-en="Without mascot (Claude symbol)">Sem mascote (símbolo do Claude)</option>
+        </select>
+      </div>
+      <div class="status-box" id="mascot">—</div>
+      <div class="hint" data-en="Language, theme and mascot apply to every key (Claude colors). The pixel mascot comes from <a href='https://github.com/Harriszed/mascot-studio' target='_blank'>Mascot Studio</a> (the character belongs to Anthropic), so it is not included: the first time you pick it, it is downloaded from there to your computer.">
+        Idioma, tema e mascote valem para todas as teclas (cores do Claude). O mascote vem do
+        <a href="https://github.com/Harriszed/mascot-studio" target="_blank">Mascot Studio</a> (o personagem é da
+        Anthropic), por isso não vem junto: na primeira vez que você escolher, ele é baixado de lá para o seu computador.
+      </div>
     </div>
 
     <form id="pi-form" class="card" onsubmit="return false">
@@ -118,20 +130,6 @@
       <div class="status-box" id="sessions">—</div>
     </div>
 
-    <div class="card">
-      <div class="card-title" data-en="Mascot (optional)">Mascote (opcional)</div>
-      <div class="status-box" id="mascot">—</div>
-      <div class="hint" data-en="The animated pixel mascot comes from <a href='https://github.com/Harriszed/mascot-studio' target='_blank'>Mascot Studio</a> (the character belongs to Anthropic), so it is not included. Download or clone that project and pick its folder: the GIFs are copied to your computer only. Applies to every key.">
-        O mascote animado vem do <a href="https://github.com/Harriszed/mascot-studio" target="_blank">Mascot Studio</a>
-        (o personagem é da Anthropic), por isso não vem junto. Baixe ou clone esse projeto e escolha a
-        pasta dele: os GIFs são copiados só para o seu computador. Vale para todas as teclas.
-      </div>
-      <div class="btn-row">
-        <button type="button" id="mascotImport" class="primary" data-en="Import mascot…">Importar mascote…</button>
-        <button type="button" id="mascotRemove">Remover mascote</button>
-      </div>
-      <div class="status-box" id="mascotmsg" style="display:none"></div>
-    </div>
   </div>
 
   <script src="common.js"></script>
@@ -146,11 +144,14 @@
     const stateName = (s) => (STATE[s] ? T(...STATE[s]) : s);
     let langBusy = false;
     let themeBusy = false;
+    let mascotBusy = false;
 
     ClaudePI.init({
       onStatus(st) {
         if (!langBusy && st.langPref) $("lang").value = st.langPref;
         if (!themeBusy && st.theme) $("theme").value = st.theme;
+        const mi = st.mascot || {};
+        if (!mascotBusy) $("mascotOn").value = mi.enabled && (mi.installed || mi.downloading) ? "on" : "off";
         const parts = [];
         parts.push(st.claude
           ? '<span class="badge ok">CLAUDE</span>' + esc(st.claude)
@@ -158,9 +159,13 @@
         if (!st.wt) parts.push('<span class="badge warn">TERMINAL</span>' + T("Windows Terminal não encontrado: abre no CMD", "Windows Terminal not found: opens in CMD"));
         $("env").innerHTML = parts.join("<br>");
         const mk = st.mascot || {};
-        $("mascot").innerHTML = mk.installed
-          ? T('<span class="badge ok">INSTALADO</span>', '<span class="badge ok">INSTALLED</span>') + esc(mk.dir || "")
-          : T('<span class="badge">DESLIGADO</span>as teclas usam a arte própria (terminal)', '<span class="badge">OFF</span>the keys use the built-in art (terminal)');
+        $("mascot").innerHTML = mk.downloading
+          ? T('<span class="badge warn">BAIXANDO</span>mascote do Mascot Studio… (alguns segundos)', '<span class="badge warn">DOWNLOADING</span>mascot from Mascot Studio… (a few seconds)')
+          : mk.error
+            ? T('<span class="badge err">ERRO</span>não consegui baixar o mascote: ', '<span class="badge err">ERROR</span>could not download the mascot: ') + esc(mk.error)
+            : mk.installed && mk.enabled
+              ? T('<span class="badge ok">MASCOTE</span>em uso', '<span class="badge ok">MASCOT</span>in use')
+              : T('<span class="badge">SÍMBOLO</span>símbolo do Claude e arte do terminal', '<span class="badge">SYMBOL</span>Claude symbol and terminal art');
         const h = st.hooks || {};
         const hookText = {
           ok: T('<span class="badge ok">INSTALADOS</span>', '<span class="badge ok">INSTALLED</span>'),
@@ -198,6 +203,11 @@
       await ClaudePI.call("setTheme", { theme: $("theme").value });
       themeBusy = false;
     };
+    $("mascotOn").onchange = async () => {
+      mascotBusy = true;
+      await ClaudePI.call("setMascot", { on: $("mascotOn").value === "on" });
+      mascotBusy = false;
+    };
     $("pick").onclick = async () => {
       $("pick").disabled = true;
       const p = await ClaudePI.call("pickFolder");
@@ -229,36 +239,9 @@
       const r = await ClaudePI.call("uninstallHooks");
       msg(r ? (r.backup ? T("Hooks removidos.", "Hooks removed.") + "<br>Backup: " + esc(r.backup) : T("Não havia hooks do Claude Deck.", "There were no Claude Deck hooks.")) : errMsg());
     };
-    const mmsg = (html) => { $("mascotmsg").style.display = "block"; $("mascotmsg").innerHTML = html; };
-    $("mascotImport").onclick = async () => {
-      $("mascotImport").disabled = true;
-      mmsg(T("Escolha a pasta do Mascot Studio… (a importação leva alguns segundos)", "Pick the Mascot Studio folder… (importing takes a few seconds)"));
-      const r = await ClaudePI.call("importMascot");
-      $("mascotImport").disabled = false;
-      if (!r) return mmsg(errMsg());
-      if (r.canceled) return ($("mascotmsg").style.display = "none");
-      if (r.error) return mmsg(T('<span class="badge err">ERRO</span>', '<span class="badge err">ERROR</span>') + esc(r.error));
-      mmsg(T(`Mascote importado: ${r.copied} animações.`, `Mascot imported: ${r.copied} animations.`) +
-        (r.missing && r.missing.length ? "<br>" + T("Sem animação (usam a arte própria): ", "No animation (use the built-in art): ") + esc(r.missing.join(", ")) : ""));
-    };
-    const mascotRemoveLabel = () => T("Remover mascote", "Remove mascot");
-    let mascotArmed = 0;
-    $("mascotRemove").onclick = async () => {
-      if (Date.now() - mascotArmed > 4000) {
-        mascotArmed = Date.now();
-        $("mascotRemove").textContent = T("Clique de novo para remover", "Click again to remove");
-        setTimeout(() => ($("mascotRemove").textContent = mascotRemoveLabel()), 4000);
-        return;
-      }
-      mascotArmed = 0;
-      $("mascotRemove").textContent = mascotRemoveLabel();
-      const r = await ClaudePI.call("removeMascot");
-      mmsg(r ? (r.removed ? T("Mascote removido.", "Mascot removed.") : T("Não havia mascote.", "There was no mascot.")) : errMsg());
-    };
-    // Os botões "Remover" não têm data-en (o texto muda ao clicar); acompanham o idioma assim.
+    // O botão "Remover hooks" não tem data-en (o texto muda ao clicar); acompanha o idioma assim.
     setInterval(() => {
       if (!armed) $("uninstall").textContent = removeLabel();
-      if (!mascotArmed) $("mascotRemove").textContent = mascotRemoveLabel();
     }, 1000);
   </script>
 </body>

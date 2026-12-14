@@ -81,3 +81,26 @@ test("remove goes back to the built-in art", () => {
   assert.equal(new Mascot().installed, false);
   assert.equal(removeMascots(), false);
 });
+
+test("download: fetches only the wanted GIFs from Mascot Studio, skips the missing ones", async (t) => {
+  const { downloadMascots, SOURCE_URL } = plugin("mascot-import.js");
+  const asked = [];
+  const realFetch = global.fetch;
+  t.after(() => (global.fetch = realFetch));
+  global.fetch = async (url) => {
+    asked.push(url);
+    const name = decodeURIComponent(url.slice(SOURCE_URL.length)).replace(/\.gif$/, "");
+    if (!["idle", "thinking", "greeting"].includes(name)) return { ok: false, status: 404 };
+    const buf = fakeGif();
+    return { ok: true, status: 200, arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length) };
+  };
+  const r = await downloadMascots();
+  assert.equal(r.copied, 3);
+  assert.equal(r.clips, 1);
+  assert.ok(asked.every((u) => u.startsWith("https://raw.githubusercontent.com/Harriszed/mascot-studio/")));
+  assert.ok(new Mascot().installed);
+
+  global.fetch = async () => ({ ok: false, status: 404 });
+  await assert.rejects(downloadMascots(), /no GIFs/);
+  assert.ok(new Mascot().installed); // a failed download keeps what was there
+});

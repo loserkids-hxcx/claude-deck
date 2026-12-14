@@ -31,9 +31,9 @@ permissão, no **Windows**.
 - **Tema escuro ou claro** nas cores do Claude (Crail, Pampas, Dark, azul e verde). A tecla "chamar o
   Claude" é o símbolo do Claude: Pampas sobre Crail (escuro) ou Crail sobre Pampas (claro).
 - **Português ou inglês:** segue o idioma do Ulanzi Studio, ou escolha no painel da tecla.
-- **Mascote animado opcional:** importe o mascote em pixel art do
-  [Mascot Studio](https://github.com/Harriszed/mascot-studio) e ele encena cada estado. Veja
-  [Mascote](#mascote-opcional).
+- **Mascote animado opcional:** escolha *Com mascote* e o mascote em pixel art do
+  [Mascot Studio](https://github.com/Harriszed/mascot-studio) é baixado para o seu uso pessoal e
+  encena cada estado, inclusive na tecla "chamar o Claude". Veja [Mascote](#mascote-opcional).
 - **Convive com outros hooks:** o plugin só **acrescenta** os seus hooks em `~/.claude/settings.json`,
   com backup, e remove só os seus. As sessões do [Orca](https://github.com/stablyai/orca) são
   ignoradas, então o [Orca Deck](https://github.com/loserkids-hxcx/orca-deck) pode rodar junto.
@@ -126,8 +126,8 @@ Para todas as teclas:
 
 - **Idioma:** Automático (idioma do Studio), Português ou English.
 - **Tema:** Escuro ou Claro.
+- **Mascote:** com (baixado na primeira vez) ou sem (símbolo do Claude e arte do terminal).
 - **Hooks do Claude Code:** instalar, atualizar e remover.
-- **Mascote (opcional):** importar ou remover.
 
 ## Hooks do Claude Code
 
@@ -153,17 +153,23 @@ node scripts\hooks.js uninstall
 
 O mascote em pixel art vem do **[Mascot Studio](https://github.com/Harriszed/mascot-studio)**, um
 projeto não oficial da comunidade. O personagem Claude é da Anthropic e esse projeto não dá licença
-de redistribuição, por isso o Claude Deck **não o inclui**. Sem ele, a tecla "chamar o Claude"
-mostra o símbolo do Claude e as teclas de estado usam a arte própria do Claude Deck (o terminal, acima).
+de redistribuição, por isso o Claude Deck **não o inclui**: ele é para o seu uso pessoal, baixado da
+fonte direto para o seu computador.
 
-1. Baixe o Mascot Studio: `git clone --depth 1 https://github.com/Harriszed/mascot-studio.git`, ou
-   *Code › Download ZIP* no GitHub e extraia.
-2. Em qualquer painel de tecla, clique em **Importar mascote…** e escolha a pasta `mascot-studio`.
-   Num clone deste repositório, `node scripts\import-mascots.js caminho\do\mascot-studio` faz o mesmo.
+![Com o mascote: a tecla "chamar o Claude" e as teclas de estado, temas escuro e claro](docs/media/mascot-pt.gif)
 
-Os GIFs são copiados para `%APPDATA%\ClaudeDeck\mascot` (só no seu computador; nada daquela pasta é
-executado). A tecla "chamar o Claude" passa a mostrar o mascote grande animado, e cada estado ganha
-as suas animações. **Remover mascote**, no painel, volta para a arte própria.
+<sub>Só uma prévia: a arte do mascote não faz parte deste projeto (veja [docs/CREDITS.md](docs/CREDITS.md)).</sub>
+
+Para usar, escolha **Mascote** › *Com mascote* em qualquer painel de tecla. Na primeira vez, o plugin
+baixa do repositório do Mascot Studio no GitHub as animações que usa (alguns segundos) e troca todas
+as teclas; depois disso, *Com* e *Sem* trocam na hora. A tecla "chamar o Claude" passa a mostrar o
+mascote grande animado, e cada estado ganha as suas animações. *Sem mascote* volta para o símbolo do
+Claude e a arte do terminal; os arquivos baixados ficam guardados.
+
+- Os GIFs ficam em `%APPDATA%\ClaudeDeck\mascot`. Nada deles é executado, e nada sobre você é
+  enviado: o plugin só pede os arquivos GIF públicos.
+- Sem internet, ou para usar a sua cópia: `node scripts\import-mascots.js caminho\do\mascot-studio`
+  (num clone deste repositório) importa um clone ou download local do Mascot Studio.
 
 ## Desinstalar
 
@@ -212,7 +218,7 @@ docs/                                       arquitetura, imagens do README, nota
 do Studio, o renderizador SVG/GIF e as ferramentas de GIF vêm do
 [Orca Deck](https://github.com/loserkids-hxcx/orca-deck) (MIT, mesmo autor). O renderizador usa o
 [resvg-js](https://github.com/yisibl/resvg-js) (MPL-2.0, `libs/core/vendor/resvg/LICENSE`) e o
-[omggif](https://github.com/deanm/omggif) (MIT). O símbolo do Claude na tecla "chamar o Claude" vem do
+[omggif](https://github.com/deanm/omggif) (MIT). Arte de terceiros: [docs/CREDITS.md](docs/CREDITS.md). O símbolo do Claude na tecla "chamar o Claude" vem do
 [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Claude_AI_symbol.svg) (dedicado ao domínio
 público, CC0); o símbolo é marca da Anthropic. O mascote opcional não faz parte deste projeto
 (veja [Mascote](#mascote-opcional)).

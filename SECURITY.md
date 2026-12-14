@@ -8,9 +8,12 @@
 | Local hook server | Receives the hook events from Claude Code on `127.0.0.1` only, protected by a random token | `%APPDATA%\ClaudeDeck\config.json` (port, token, language) |
 | `libs/bridge-port.js` | Port and random **per-session** token of the loopback channel between the plugin and its panel | Git-ignored, rewritten on every start |
 | Keyboard and window focus (user32) | Brings the session's terminal to the front; on an idle key, sends Shift+Tab (mode) or Alt+P (model). Keys are sent only after the right window is confirmed in front. | — |
-| `%APPDATA%\ClaudeDeck\mascot` | The optional mascot GIFs you import | Your computer only |
+| `%APPDATA%\ClaudeDeck\mascot` | The optional mascot GIFs, downloaded when you pick *With mascot* | Your computer only |
 
-No data leaves the computer: no network calls besides `127.0.0.1`, no telemetry. The plugin keeps
+No data leaves the computer and there is no telemetry. The only network access is optional: when you
+pick *With mascot* for the first time, the plugin downloads the public GIF files from Mascot Studio's
+repository (`raw.githubusercontent.com/Harriszed/mascot-studio`), sending nothing but those requests.
+Everything else talks only to `127.0.0.1`. The plugin keeps
 only what a key needs (state, tool name, permission mode, process id, working folder). A pending
 permission request is held in memory until it is answered; prompts, commands and tool output are
 never written to disk or to the log (`debug.log` gets only event names, tool names and short ids).

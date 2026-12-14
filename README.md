@@ -29,9 +29,9 @@ requests, on **Windows**.
 - **Dark or light theme** in Claude's colors (Crail, Pampas, Dark, blue and green). The "call Claude"
   key is the Claude symbol: Pampas on Crail (dark) or Crail on Pampas (light).
 - **English or Portuguese:** follows Ulanzi Studio's language, or pick one in the key panel.
-- **Optional animated mascot:** import the pixel mascot from
-  [Mascot Studio](https://github.com/Harriszed/mascot-studio) and it acts out each state. See
-  [Mascot](#mascot-optional).
+- **Optional animated mascot:** pick *With mascot* and the pixel mascot from
+  [Mascot Studio](https://github.com/Harriszed/mascot-studio) is downloaded for your personal use and
+  acts out each state, the "call Claude" key included. See [Mascot](#mascot-optional).
 - **Lives next to other hooks:** the plugin only **adds** its hooks to `~/.claude/settings.json`,
   with a backup, and removes only its own. Sessions from [Orca](https://github.com/stablyai/orca)
   are ignored, so [Orca Deck](https://github.com/loserkids-hxcx/orca-deck) can run side by side.
@@ -124,8 +124,8 @@ For every key:
 
 - **Language:** Automatic (Studio's language), Português or English.
 - **Theme:** Dark or Light.
+- **Mascot:** with (downloaded the first time) or without (the Claude symbol and the terminal art).
 - **Claude Code hooks:** install, update and remove.
-- **Mascot (optional):** import or remove.
 
 ## Claude Code hooks
 
@@ -151,17 +151,23 @@ node scripts\hooks.js uninstall
 
 The pixel mascot comes from **[Mascot Studio](https://github.com/Harriszed/mascot-studio)**, an
 unofficial community project. The Claude character belongs to Anthropic and that project grants no
-redistribution license, so Claude Deck **does not ship it**. Without it, the "call Claude" key shows
-the Claude symbol and the state keys use Claude Deck's own terminal art (above).
+redistribution license, so Claude Deck **does not ship it**: it is for your personal use, downloaded
+from the source onto your own computer.
 
-1. Get Mascot Studio: `git clone --depth 1 https://github.com/Harriszed/mascot-studio.git`, or
-   *Code › Download ZIP* on GitHub and extract it.
-2. In any key panel, click **Import mascot…** and pick the `mascot-studio` folder.
-   From a clone of this repository, `node scripts\import-mascots.js path\to\mascot-studio` does the same.
+![With the mascot: the "call Claude" key and the state keys, dark and light themes](docs/media/mascot.gif)
 
-The GIFs are copied to `%APPDATA%\ClaudeDeck\mascot` (only on your computer; nothing from that
-folder is executed). The "call Claude" key then shows the large animated mascot, and each state
-key gets its animations. **Remove mascot** in the panel goes back to the built-in art.
+<sub>Preview only: the mascot artwork is not part of this project (see [docs/CREDITS.md](docs/CREDITS.md)).</sub>
+
+To use it, set **Mascot** to *With mascot* in any key panel. The first time, the plugin downloads
+the animations it needs from Mascot Studio's GitHub repository (a few seconds) and switches every key;
+after that, *With* and *Without* switch instantly. The "call Claude" key then shows the large animated
+mascot, and each state key gets its animations. *Without mascot* goes back to the Claude symbol and
+the terminal art; the downloaded files are kept.
+
+- The GIFs are saved in `%APPDATA%\ClaudeDeck\mascot`. Nothing from them is executed, and nothing
+  about you is sent: the plugin only requests the public GIF files.
+- Offline, or to use your own copy: `node scripts\import-mascots.js path\to\mascot-studio` (from a
+  clone of this repository) imports a local clone or download of Mascot Studio instead.
 
 ## Uninstall
 
@@ -209,7 +215,7 @@ Code" are Anthropic's trademarks, used only to name what the plugin works with. 
 protocol, the SVG/GIF renderer and the GIF tools come from
 [Orca Deck](https://github.com/loserkids-hxcx/orca-deck) (MIT, same author). The renderer uses
 [resvg-js](https://github.com/yisibl/resvg-js) (MPL-2.0, `libs/core/vendor/resvg/LICENSE`) and
-[omggif](https://github.com/deanm/omggif) (MIT). The Claude symbol on the "call Claude" key comes from
+[omggif](https://github.com/deanm/omggif) (MIT). Third-party artwork: [docs/CREDITS.md](docs/CREDITS.md). The Claude symbol on the "call Claude" key comes from
 [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Claude_AI_symbol.svg) (CC0 public domain
 dedication); the symbol is Anthropic's trademark. The optional mascot is not part of this project
 (see [Mascot](#mascot-optional)).

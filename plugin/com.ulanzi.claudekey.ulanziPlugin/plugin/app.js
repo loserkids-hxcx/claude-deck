@@ -26,7 +26,7 @@ const { HookServer } = require("./hook-server");
 const { Sessions } = require("./sessions");
 const { focusProcess } = require("./focus");
 const { Mascot } = require("./mascot");
-const { importMascots, removeMascots, buildThemeClips, clipsDir, MASCOT_DIR } = require("./mascot-import");
+const { downloadMascots, buildThemeClips, clipsDir, MASCOT_DIR } = require("./mascot-import");
 const art = require("./art");
 
 const PLUGIN_UUID = "com.loserkids.deck.claude";
@@ -153,7 +153,7 @@ class ClaudeAction extends BaseAction {
     if (!this.active) return;
     const m = this.app.mascot;
     if (this.state === "launcher") return this.renderLauncher(rotate);
-    const variants = m.installed ? m.variants(this.state) : [];
+    const variants = this.app.mascotOn ? m.variants(this.state) : [];
     if (!variants.length) return this.renderGlyph();
     if (!this.variant || !variants.includes(this.variant) || rotate) {
       const others = variants.length > 1 ? variants.filter((n) => n !== this.variant) : variants;
@@ -194,7 +194,7 @@ class ClaudeAction extends BaseAction {
 
   /** Sem sessão: o GIF grande do mascote, sorteando os clipes; sem mascote, a arte própria. */
   renderLauncher(rotate) {
-    const clips = this.app.launcherClips;
+    const clips = this.app.mascotOn ? this.app.launcherClips : [];
     if (!clips.length) {
       this.scheduleRotation(0);
       if (this.sig === "launcher-glyph") return;
@@ -342,15 +342,45 @@ class ClaudeDeckApp extends DeckApp {
     return lang;
   }
 
-  /** Recarrega o mascote (depois de importar ou remover) e redesenha as teclas. */
-  reloadMascot() {
-    this.mascot = new Mascot();
-    this.launcherClips = loadLauncherClips(art.getTheme(), this.mascot.installed, (l, m) => this.log(l, m));
+  /** Mascote em uso: importado e ligado no painel ("Mascote: Com"). Desligado, as teclas usam a arte própria. */
+  get mascotOn() {
+    return this.config.mascot !== false && this.mascot.installed;
+  }
+
+  /**
+   * Baixa o mascote do repositório do Mascot Studio (só na primeira vez que se escolhe "Com mascote").
+   * As teclas seguem com a arte própria até terminar; se falhar, a opção volta para "Sem".
+   */
+  fetchMascot() {
+    if (this.mascotDownload) return this.mascotDownload;
+    this.mascotError = "";
+    this.log("info", "mascote: baixando do Mascot Studio");
+    this.mascotDownload = downloadMascots((m) => this.log("info", `mascote: ${m}`))
+      .then(() => this.reloadMascot())
+      .catch((err) => {
+        this.mascotError = err.message;
+        this.config = saveConfig({ mascot: false });
+        this.log("warn", `mascote: ${err.message}`);
+        this.toast(L("Claude Deck: não consegui baixar o mascote (sem internet?).", "Claude Deck: could not download the mascot (offline?)."));
+      })
+      .finally(() => (this.mascotDownload = null));
+    return this.mascotDownload;
+  }
+
+  /** Redesenha todas as teclas do zero. */
+  redrawAll() {
     this.broadcast((a) => {
       a.sig = null;
       a.variant = null;
       a.render();
     });
+  }
+
+  /** Recarrega o mascote (depois de importar ou remover) e redesenha as teclas. */
+  reloadMascot() {
+    this.mascot = new Mascot();
+    this.launcherClips = loadLauncherClips(art.getTheme(), this.mascot.installed, (l, m) => this.log(l, m));
+    this.redrawAll();
   }
 
   broadcast(fn) {
@@ -362,7 +392,7 @@ class ClaudeDeckApp extends DeckApp {
       type: "status",
       claude: launcher.findClaude(),
       wt: Boolean(launcher.findWindowsTerminal()),
-      mascot: { installed: this.mascot.installed, clips: this.launcherClips.length, dir: MASCOT_DIR },
+      mascot: { installed: this.mascot.installed, enabled: this.config.mascot !== false, downloading: Boolean(this.mascotDownload), error: this.mascotError || "", clips: this.launcherClips.length, dir: MASCOT_DIR },
       hooks: { ...hooks.status(this.config), server: this.hookServer.server ? "ok" : this.hookServer.error || "parado", port: this.config.port },
       sessions: this.sessions.list(),
       lang: getLang(),
@@ -385,6 +415,13 @@ class ClaudeDeckApp extends DeckApp {
         this.applyLang();
         return true;
       }
+      case "setMascot": {
+        const on = body.on !== false;
+        this.config = saveConfig({ mascot: on });
+        if (on && !this.mascot.installed) this.fetchMascot(); // first time: download, then switch
+        else this.redrawAll();
+        return true;
+      }
       case "setTheme": {
         const name = body.theme === "light" ? "light" : "dark";
         this.config = saveConfig({ theme: name });
@@ -393,23 +430,6 @@ class ClaudeDeckApp extends DeckApp {
           this.reloadMascot();
         }
         return true;
-      }
-      case "importMascot": {
-        const folder = await launcher.pickFolder(launcher.rootFolder(), L("Pasta do Mascot Studio (ou uma pasta com os GIFs)", "Mascot Studio folder (or a folder with the GIFs)"));
-        if (!folder) return { canceled: true };
-        try {
-          const r = importMascots([folder], (m) => this.log("info", `mascote: ${m}`));
-          this.reloadMascot();
-          return r;
-        } catch (err) {
-          this.log("warn", `mascote: ${err.message}`);
-          return { error: err.message };
-        }
-      }
-      case "removeMascot": {
-        const had = removeMascots();
-        this.reloadMascot();
-        return { removed: had };
       }
       case "installHooks": {
         const r = hooks.install(this.config);

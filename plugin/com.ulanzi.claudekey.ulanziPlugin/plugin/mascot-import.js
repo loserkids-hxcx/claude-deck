@@ -144,6 +144,49 @@ function importMascots(sources, log = () => {}) {
   return { copied: found.size, clips: index.launcher.length, missing, dest: MASCOT_DIR };
 }
 
+/** Mascot Studio's public GIFs (downloaded on the user's computer, never redistributed). */
+const SOURCE_URL = "https://raw.githubusercontent.com/Harriszed/mascot-studio/main/public/mascot/gifs/";
+
+async function fetchGif(name, timeoutMs = 20000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(SOURCE_URL + encodeURIComponent(name) + ".gif", { signal: ctrl.signal, headers: { "User-Agent": "claude-deck" } });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const buf = Buffer.from(await res.arrayBuffer());
+    return T.gifSize(buf) ? buf : null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Downloads the animations Claude Deck uses straight from Mascot Studio's GitHub repository and
+ * imports them (same as importMascots). Only GIFs are fetched; nothing is sent about the user.
+ */
+async function downloadMascots(log = () => {}) {
+  const tmp = fs.mkdtempSync(path.join(CONFIG_DIR, "download-"));
+  try {
+    const names = [...WANTED];
+    let got = 0;
+    for (let i = 0; i < names.length; i += 6) {
+      const batch = names.slice(i, i + 6);
+      const bufs = await Promise.all(batch.map((n) => fetchGif(n)));
+      bufs.forEach((buf, k) => {
+        if (!buf) return;
+        fs.writeFileSync(path.join(tmp, `${batch[k]}.gif`), buf);
+        got++;
+      });
+    }
+    log(`${got} GIFs downloaded from Mascot Studio`);
+    if (!got) throw new Error("Mascot Studio download returned no GIFs");
+    return importMascots([tmp], log);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 /** Removes the imported mascot (the keys go back to the built-in art). */
 function removeMascots() {
   const had = fs.existsSync(MASCOT_DIR);
@@ -151,4 +194,4 @@ function removeMascots() {
   return had;
 }
 
-module.exports = { importMascots, removeMascots, buildClips, buildThemeClips, clipsDir, CLIPS_DIR, MASCOT_DIR, LAUNCHER, CONFIG_DIR };
+module.exports = { importMascots, downloadMascots, removeMascots, SOURCE_URL, buildClips, buildThemeClips, clipsDir, CLIPS_DIR, MASCOT_DIR, LAUNCHER, CONFIG_DIR };
