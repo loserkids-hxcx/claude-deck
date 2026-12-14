@@ -1,0 +1,40 @@
+{
+  "name": "claude-deck",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ulanzi D200X plugin for the Claude Code CLI: open it in a terminal from a key, see what it is doing and approve permission requests (Windows).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/loserkids-hxcx/claude-deck.git"
+  },
+  "homepage": "https://github.com/loserkids-hxcx/claude-deck#readme",
+  "bugs": {
+    "url": "https://github.com/loserkids-hxcx/claude-deck/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test tests",
+    "icons": "node scripts/generate-icons.js",
+    "package": "node --test tests && node scripts/package.js",
+    "hooks:status": "node scripts/hooks.js status",
+    "hooks:install": "node scripts/hooks.js install",
+    "hooks:uninstall": "node scripts/hooks.js uninstall",
+    "import-mascots": "node scripts/import-mascots.js"
+  },
+  "keywords": [
+    "ulanzi",
+    "ulanzi-studio",
+    "d200x",
+    "stream-deck",
+    "claude-code",
+    "claude",
+    "hooks"
+  ],
+  "funding": {
+    "type": "liberapay",
+    "url": "https://liberapay.com/loserkids"
+  }
+}

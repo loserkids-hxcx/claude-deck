@@ -1,0 +1,37 @@
+# --- Local notes and agent context (personal paths, never published) ---
+AGENTS.local.md
+CLAUDE.local.md
+notes/
+
+# --- Third-party artwork: personal use only, never committed ---
+# The mascot (Mascot Studio; the Claude character belongs to Anthropic) is imported to
+# %APPDATA%\ClaudeDeck\mascot. These are older local copies.
+/assets/mascot/
+/media/
+*.gif
+plugin/*/assets/mascot/
+plugin/*/assets/key/
+
+# --- Runtime files written by the plugin (per-session token, logs) ---
+plugin/*/libs/bridge-port.js
+plugin/*/debug.log
+*.log
+
+# --- Anything that looks like a secret or a settings backup ---
+.env
+.env.*
+*.token
+*.key
+*.pem
+*.bak
+settings.json
+settings.local.json
+
+# --- Build output and tooling ---
+dist/
+node_modules/
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

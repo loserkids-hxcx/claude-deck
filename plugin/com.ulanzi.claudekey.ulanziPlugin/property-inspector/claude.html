@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Claude</title>
+  <link rel="stylesheet" href="pi.css" />
+  <style>
+    .folder { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+    .radio-col { display: flex; flex-direction: column; gap: 4px; }
+    .check-row.off { opacity: 0.45; }
+  </style>
+</head>
+<body>
+  <div class="pi-wrap">
+    <div class="card">
+      <div class="card-title" data-en="Connection">Conexão</div>
+      <div class="status-box" id="conn-status">Conectando…</div>
+      <div class="status-box" id="env">—</div>
+      <div class="row">
+        <label for="lang" data-en="Language">Idioma</label>
+        <select id="lang">
+          <option value="auto" data-en="Automatic (Studio language)">Automático (idioma do Studio)</option>
+          <option value="pt">Português</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="theme" data-en="Theme">Tema</label>
+        <select id="theme">
+          <option value="dark" data-en="Dark">Escuro</option>
+          <option value="light" data-en="Light">Claro</option>
+        </select>
+      </div>
+      <div class="hint" data-en="Language and theme apply to every key (Claude colors).">Idioma e tema valem para todas as teclas (cores do Claude).</div>
+    </div>
+
+    <form id="pi-form" class="card" onsubmit="return false">
+      <div class="card-title" data-en="Open Claude">Abrir o Claude</div>
+
+      <div class="row">
+        <label data-en="Open in">Abrir em</label>
+        <div class="radio-col">
+          <label class="check-row"><input type="radio" name="abrirEm" value="wt" checked /> Windows Terminal</label>
+          <label class="check-row"><input type="radio" name="abrirEm" value="cmd" /> <span data-en="Command Prompt (CMD)">Prompt de comando (CMD)</span></label>
+          <label class="check-row off" title="Fase 5 do plano" data-en-title="Phase 5 of the plan"><input type="radio" name="abrirEm" value="app" disabled /> <span data-en="Claude app (coming soon)">App Claude (em breve)</span></label>
+        </div>
+      </div>
+
+      <div class="row">
+        <label for="pasta" data-en="Folder">Pasta</label>
+        <div class="folder">
+          <input id="pasta" name="pasta" type="text" placeholder="C:\ (raiz)" spellcheck="false" />
+          <button type="button" id="pick" data-en="Choose…">Escolher…</button>
+        </div>
+      </div>
+      <div class="status-box" id="folder">—</div>
+
+      <div class="hint" data-en="Empty = drive root. It can be a projects folder (Claude opens there and you pick the project) or a single project's folder (one key per project).">
+        Vazio = raiz do disco. Pode ser uma pasta de projetos (o Claude abre ali e você escolhe o
+        projeto) ou a pasta de um projeto (uma tecla por projeto).
+      </div>
+      <div class="row">
+        <label for="sessoes" data-en="Follow">Acompanhar</label>
+        <select id="sessoes" name="sessoes">
+          <option value="tecla" data-en="Only sessions opened by this key">Só as sessões abertas por esta tecla</option>
+          <option value="auto" data-en="Automatic: all (terminal and app), except Orca's">Automático: todas (terminal e app), menos as do Orca</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="toqueOcioso" data-en="Tap (ready)">Toque (pronto)</label>
+        <select id="toqueOcioso" name="toqueOcioso">
+          <option value="modo" data-en="Switch mode (Shift+Tab: manual, edits, plan, auto)">Trocar o modo (Shift+Tab: manual, edições, plano, auto)</option>
+          <option value="janela" data-en="Just bring the window">Só trazer a janela</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="segurarOcioso" data-en="Hold (ready)">Segurar (pronto)</label>
+        <select id="segurarOcioso" name="segurarOcioso">
+          <option value="modelo" data-en="Switch model (next in the list)">Trocar o modelo (próximo da lista)</option>
+          <option value="nova" data-en="Open another session">Abrir outra sessão</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="segurarMs" data-en="Hold time">Tempo de segurar</label>
+        <select id="segurarMs" name="segurarMs">
+          <option value="600">0,6 s</option>
+          <option value="800">0,8 s</option>
+          <option value="1000" selected>1 s</option>
+          <option value="1500">1,5 s</option>
+          <option value="2000">2 s</option>
+          <option value="3000">3 s</option>
+        </select>
+      </div>
+      <div class="status-box" id="live">—</div>
+
+      <div class="hint" data-en="<b>No session:</b> tap opens <code>claude</code>. <b>APPROVE:</b> tap approves once; hold approves for the session (only the requested command). <b>Ready:</b> as chosen above (brings the window before sending the key). <b>Working:</b> tap brings the window; hold opens another session.">
+        <b>Sem sessão:</b> toque abre o <code>claude</code>.
+        <b>APROVAR:</b> toque aprova uma vez; segure aprova para a sessão (só o comando pedido).
+        <b>Pronto:</b> como escolhido acima (traz a janela antes de mandar a tecla).
+        <b>Trabalhando:</b> toque traz a janela; segure abre outra sessão.
+      </div>
+      <div class="btn-row"><button type="button" id="test" class="primary" data-en="Test">Testar</button></div>
+    </form>
+
+    <div class="card">
+      <div class="card-title" data-en="Claude Code hooks">Hooks do Claude Code</div>
+      <div class="status-box" id="hooks">—</div>
+      <div class="hint" data-en="For the key to show what Claude is doing, the plugin adds hooks to <code>~/.claude/settings.json</code>. It makes a backup first and leaves other hooks (Orca) alone. Applies to every key. Sessions already open only show up after being reopened.">
+        Para a tecla mostrar o que o Claude está fazendo, o plugin acrescenta hooks em
+        <code>~/.claude/settings.json</code>. Faz backup antes e não mexe nos hooks dos outros (Orca).
+        Vale para todas as teclas. Sessões já abertas só passam a aparecer depois de reabertas.
+      </div>
+      <div class="btn-row">
+        <button type="button" id="install" class="primary" data-en="Install hooks">Instalar hooks</button>
+        <button type="button" id="uninstall">Remover hooks</button>
+      </div>
+      <div class="status-box" id="hookmsg" style="display:none"></div>
+      <div class="status-box" id="sessions">—</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-en="Mascot (optional)">Mascote (opcional)</div>
+      <div class="status-box" id="mascot">—</div>
+      <div class="hint" data-en="The animated pixel mascot comes from <a href='https://github.com/Harriszed/mascot-studio' target='_blank'>Mascot Studio</a> (the character belongs to Anthropic), so it is not included. Download or clone that project and pick its folder: the GIFs are copied to your computer only. Applies to every key.">
+        O mascote animado vem do <a href="https://github.com/Harriszed/mascot-studio" target="_blank">Mascot Studio</a>
+        (o personagem é da Anthropic), por isso não vem junto. Baixe ou clone esse projeto e escolha a
+        pasta dele: os GIFs são copiados só para o seu computador. Vale para todas as teclas.
+      </div>
+      <div class="btn-row">
+        <button type="button" id="mascotImport" class="primary" data-en="Import mascot…">Importar mascote…</button>
+        <button type="button" id="mascotRemove">Remover mascote</button>
+      </div>
+      <div class="status-box" id="mascotmsg" style="display:none"></div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const T = ClaudePI.T;
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const STATE = {
+      ready: ["pronto", "ready"], thinking: ["pensando", "thinking"], working: ["trabalhando", "working"],
+      waiting: ["aprovar", "approve"], done: ["concluído", "done"], error: ["erro", "error"],
+    };
+    const stateName = (s) => (STATE[s] ? T(...STATE[s]) : s);
+    let langBusy = false;
+    let themeBusy = false;
+
+    ClaudePI.init({
+      onStatus(st) {
+        if (!langBusy && st.langPref) $("lang").value = st.langPref;
+        if (!themeBusy && st.theme) $("theme").value = st.theme;
+        const parts = [];
+        parts.push(st.claude
+          ? '<span class="badge ok">CLAUDE</span>' + esc(st.claude)
+          : '<span class="badge warn">CLAUDE</span>' + T("claude.exe não encontrado em ~\\.local\\bin (tenta o do PATH)", "claude.exe not found in ~\\.local\\bin (uses the one on PATH)"));
+        if (!st.wt) parts.push('<span class="badge warn">TERMINAL</span>' + T("Windows Terminal não encontrado: abre no CMD", "Windows Terminal not found: opens in CMD"));
+        $("env").innerHTML = parts.join("<br>");
+        const mk = st.mascot || {};
+        $("mascot").innerHTML = mk.installed
+          ? T('<span class="badge ok">INSTALADO</span>', '<span class="badge ok">INSTALLED</span>') + esc(mk.dir || "")
+          : T('<span class="badge">DESLIGADO</span>as teclas usam a arte própria (terminal)', '<span class="badge">OFF</span>the keys use the built-in art (terminal)');
+        const h = st.hooks || {};
+        const hookText = {
+          ok: T('<span class="badge ok">INSTALADOS</span>', '<span class="badge ok">INSTALLED</span>'),
+          outdated: T('<span class="badge warn">DESATUALIZADOS</span>clique em Instalar para atualizar', '<span class="badge warn">OUTDATED</span>click Install to update'),
+          missing: T('<span class="badge warn">NÃO INSTALADOS</span>a tecla só abre o Claude', '<span class="badge warn">NOT INSTALLED</span>the key only opens Claude'),
+          error: T('<span class="badge err">ERRO</span>', '<span class="badge err">ERROR</span>') + esc(h.error || ""),
+        }[h.state] || "—";
+        const server = h.server === "ok"
+          ? `<br><span class="badge ok">${T("SERVIDOR", "SERVER")}</span>127.0.0.1:${h.port}`
+          : `<br><span class="badge err">${T("SERVIDOR", "SERVER")}</span>${esc(h.server || "")}`;
+        $("hooks").innerHTML = hookText + server;
+        const ss = st.sessions || [];
+        $("sessions").innerHTML = ss.length
+          ? ss.map((s) => `<b>${esc(stateName(s.state))}</b>${s.tool ? " · " + esc(s.tool) : ""}${s.pending ? ` · ${s.pending} ${T("pedido(s)", "request(s)")}` : ""}${s.mode ? ` · ${esc(s.mode)}` : ""} — ${esc(s.origin)}${s.key ? ` (${T("tecla", "key")} ` + esc(s.key.slice(0, 6)) + ")" : ""} · ${esc(s.cwd || "")}`).join("<br>")
+          : T("Nenhuma sessão do Claude vista pelos hooks.", "No Claude session seen by the hooks.");
+        const a = st.action;
+        if (!a) return;
+        $("live").innerHTML = a.showing
+          ? `${T("Mostrando", "Showing")}: <b>${esc(stateName(a.showing.state))}</b>${a.showing.tool ? " · " + esc(a.showing.tool) : ""} (${a.count} ${a.count > 1 ? T("sessões", "sessions") : T("sessão", "session")})`
+          : T('Sem sessão: a tecla mostra "chamar o Claude".', 'No session: the key shows "call Claude".');
+        $("pasta").placeholder = `${a.root} (${T("raiz", "root")})`;
+        $("folder").innerHTML = (a.folderOk
+          ? '<span class="badge ok">OK</span>'
+          : `<span class="badge err">${T("NÃO EXISTE", "MISSING")}</span>`) + T("Abre em ", "Opens in ") + esc(a.folder);
+      },
+    });
+
+    $("lang").onchange = async () => {
+      langBusy = true;
+      await ClaudePI.call("setLang", { lang: $("lang").value });
+      langBusy = false;
+    };
+    $("theme").onchange = async () => {
+      themeBusy = true;
+      await ClaudePI.call("setTheme", { theme: $("theme").value });
+      themeBusy = false;
+    };
+    $("pick").onclick = async () => {
+      $("pick").disabled = true;
+      const p = await ClaudePI.call("pickFolder");
+      $("pick").disabled = false;
+      if (p) {
+        $("pasta").value = p;
+        ClaudePI.save();
+      }
+    };
+    $("test").onclick = () => ClaudePI.call("test");
+    const msg = (html) => { $("hookmsg").style.display = "block"; $("hookmsg").innerHTML = html; };
+    const errMsg = () => T('<span class="badge err">ERRO</span>veja o debug.log do plugin', '<span class="badge err">ERROR</span>see the plugin debug.log');
+    const removeLabel = () => T("Remover hooks", "Remove hooks");
+    $("uninstall").textContent = removeLabel();
+    $("install").onclick = async () => {
+      const r = await ClaudePI.call("installHooks");
+      msg(r ? T("Hooks instalados.", "Hooks installed.") + (r.backup ? "<br>Backup: " + esc(r.backup) : "") : errMsg());
+    };
+    let armed = 0;
+    $("uninstall").onclick = async () => {
+      if (Date.now() - armed > 4000) {
+        armed = Date.now();
+        $("uninstall").textContent = T("Clique de novo para remover", "Click again to remove");
+        setTimeout(() => ($("uninstall").textContent = removeLabel()), 4000);
+        return;
+      }
+      armed = 0;
+      $("uninstall").textContent = removeLabel();
+      const r = await ClaudePI.call("uninstallHooks");
+      msg(r ? (r.backup ? T("Hooks removidos.", "Hooks removed.") + "<br>Backup: " + esc(r.backup) : T("Não havia hooks do Claude Deck.", "There were no Claude Deck hooks.")) : errMsg());
+    };
+    const mmsg = (html) => { $("mascotmsg").style.display = "block"; $("mascotmsg").innerHTML = html; };
+    $("mascotImport").onclick = async () => {
+      $("mascotImport").disabled = true;
+      mmsg(T("Escolha a pasta do Mascot Studio… (a importação leva alguns segundos)", "Pick the Mascot Studio folder… (importing takes a few seconds)"));
+      const r = await ClaudePI.call("importMascot");
+      $("mascotImport").disabled = false;
+      if (!r) return mmsg(errMsg());
+      if (r.canceled) return ($("mascotmsg").style.display = "none");
+      if (r.error) return mmsg(T('<span class="badge err">ERRO</span>', '<span class="badge err">ERROR</span>') + esc(r.error));
+      mmsg(T(`Mascote importado: ${r.copied} animações.`, `Mascot imported: ${r.copied} animations.`) +
+        (r.missing && r.missing.length ? "<br>" + T("Sem animação (usam a arte própria): ", "No animation (use the built-in art): ") + esc(r.missing.join(", ")) : ""));
+    };
+    const mascotRemoveLabel = () => T("Remover mascote", "Remove mascot");
+    let mascotArmed = 0;
+    $("mascotRemove").onclick = async () => {
+      if (Date.now() - mascotArmed > 4000) {
+        mascotArmed = Date.now();
+        $("mascotRemove").textContent = T("Clique de novo para remover", "Click again to remove");
+        setTimeout(() => ($("mascotRemove").textContent = mascotRemoveLabel()), 4000);
+        return;
+      }
+      mascotArmed = 0;
+      $("mascotRemove").textContent = mascotRemoveLabel();
+      const r = await ClaudePI.call("removeMascot");
+      mmsg(r ? (r.removed ? T("Mascote removido.", "Mascot removed.") : T("Não havia mascote.", "There was no mascot.")) : errMsg());
+    };
+    // Os botões "Remover" não têm data-en (o texto muda ao clicar); acompanham o idioma assim.
+    setInterval(() => {
+      if (!armed) $("uninstall").textContent = removeLabel();
+      if (!mascotArmed) $("mascotRemove").textContent = mascotRemoveLabel();
+    }, 1000);
+  </script>
+</body>
+</html>

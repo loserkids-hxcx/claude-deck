@@ -1,0 +1,47 @@
+{
+  "Author": "loserkids",
+  "Name": "Claude Deck",
+  "Description": "Claude Code CLI on a key: open it in a terminal, see what it is doing and approve permission requests.",
+  "Icon": "assets/icons/plugin.png",
+  "Version": "1.0.0",
+  "Category": "Claude Deck",
+  "CategoryIcon": "assets/icons/category.png",
+  "CodePath": "plugin/app.js",
+  "Type": "JavaScript",
+  "UUID": "com.loserkids.deck.claude",
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Software": {
+    "MinVersion": "3.0.1"
+  },
+  "Actions": [
+    {
+      "Name": "Claude",
+      "Icon": "assets/icons/claude.png",
+      "PropertyInspectorPath": "property-inspector/claude.html",
+      "state": 0,
+      "States": [
+        {
+          "Name": "Claude",
+          "Image": "assets/states/claude.png"
+        }
+      ],
+      "Tooltip": "Opens Claude Code in Windows Terminal or CMD, shows its state and approves permission requests.",
+      "UUID": "com.loserkids.deck.claude.launch",
+      "Controllers": [
+        "Keypad"
+      ],
+      "Devices": [
+        "D200",
+        "D200H",
+        "D200X"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": true
+    }
+  ]
+}
